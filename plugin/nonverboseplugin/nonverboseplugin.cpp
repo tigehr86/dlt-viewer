@@ -656,6 +656,22 @@ bool NonverbosePlugin::decodeMsg(QDltMsg &msg, int triggeredByUser)
         }
     }
 
+    {
+        // After the arguments have been processed, let's replace them with one, merged string
+        // somehow the first 4 bytes are not shown in DLT viewer... shifting the real payload to the visible field
+        QString s = "    " + msg.toStringPayload().simplified().remove(QChar::Null);
+        QDltArgument argument;
+        // use string type
+        argument.setTypeInfo(QDltArgument::DltTypeInfoDef::DltTypeInfoStrg);
+        argument.setEndianness(msg.getEndianness());
+        argument.setOffsetPayload(0);
+        argument.setData(s.toUtf8());
+        // clear all the previously processed arguments ...
+        msg.clearArguments();
+        // and replace them by the simpliefied, converter string - the one that is anyway shown in TableView 
+        msg.addArgument(argument);
+    }
+
     return true;
 }
 
